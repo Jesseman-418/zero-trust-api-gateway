@@ -1,6 +1,6 @@
 # Zero-Trust API Gateway
 
-A production-grade reverse proxy implementing **zero-trust security architecture** with JWT/JWKS authentication, dual policy engines (RBAC + ABAC), per-identity rate limiting, and tamper-proof audit logging.
+A reverse proxy demo implementing **zero-trust security architecture** with JWT/JWKS authentication, dual policy engines (RBAC + ABAC), per-identity rate limiting, and tamper-evident audit logging.
 
 Built to demonstrate deep understanding of identity-aware access control, API security patterns, and the principles that underpin modern identity platforms like Okta.
 
@@ -359,3 +359,12 @@ The gateway is designed to sit in front of any microservice, enforcing identity 
 ## License
 
 MIT
+
+## Verification and deployment
+
+Run `npm ci && npm test` to exercise the gateway against a local upstream.
+The demo starts two long-running Node processes and uses in-memory rate
+limits and circuit breakers. Audit records live on local disk. Use the
+bundled issuer and upstream only for a local demonstration. For a hosted
+instance, configure a trusted JWKS issuer, explicit upstreams and persistent
+audit storage.

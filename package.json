@@ -1,7 +1,7 @@
 {
   "name": "zero-trust-api-gateway",
   "version": "1.0.0",
-  "description": "Zero-Trust API Gateway with JWT/JWKS auth, RBAC + ABAC policy engine, per-identity rate limiting, and tamper-proof audit logging",
+  "description": "Zero-Trust API Gateway with JWT/JWKS auth, RBAC + ABAC policy engine, per-identity rate limiting, and tamper-evident audit logging",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
