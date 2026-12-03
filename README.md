@@ -1,6 +1,6 @@
 # Zero-Trust API Gateway
 
-[Public project overview](https://zero-trust-api-gateway-ten.vercel.app/) · [CI integration test runs](https://github.com/Jesseman-418/zero-trust-api-gateway/actions)
+[Live gateway demo](https://zero-trust-api-gateway-production-6d1ffdef.up.railway.app/api/public/demo) · [Public project overview](https://zero-trust-api-gateway-ten.vercel.app/) · [CI integration test runs](https://github.com/Jesseman-418/zero-trust-api-gateway/actions)
 
 A reverse proxy demo implementing **zero-trust security architecture** with JWT/JWKS authentication, dual policy engines (RBAC + ABAC), per-identity rate limiting, and tamper-evident audit logging.
 
