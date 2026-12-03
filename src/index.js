@@ -5,6 +5,7 @@ const path = require('path');
 const config = require('./config');
 const logger = require('./utils/logger');
 const hostedShowcase = process.env.VERCEL === '1';
+const publicDemo = process.env.PUBLIC_DEMO === 'true';
 
 // Middleware
 const { securityHeaders, bodyLimit, ipFilter } = require('./middleware/security');
@@ -70,6 +71,16 @@ a{color:#91ceff}p{color:#c2cce0}
 </main>`);
   });
   app.use((req, res) => res.status(404).json({ error: 'Route unavailable in the public showcase' }));
+}
+
+if (publicDemo && !hostedShowcase) {
+  app.get('/', (req, res) => res.redirect('/api/public/demo'));
+  const demoPaths = new Set(['/api/public/demo', '/api/users', '/gateway/health']);
+  app.use((req, res, next) => {
+    if (req.method === 'GET' && demoPaths.has(req.path)) return next();
+    return res.status(404).json({ error: 'Route unavailable in the public demo' });
+  });
+  require('../demo/upstream-api');
 }
 
 // ─── Gateway Management Endpoints ────────────────────────────────────────

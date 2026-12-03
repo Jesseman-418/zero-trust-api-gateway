@@ -126,7 +126,7 @@ const server = http.createServer(async (req, res) => {
   respond(404, { error: 'Not Found', path: pathname });
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, process.env.PUBLIC_DEMO === 'true' ? 'localhost' : undefined, () => {
   console.log(`[upstream-api] Mock upstream API running on http://localhost:${PORT}`);
   console.log(`[upstream-api] Health: http://localhost:${PORT}/health`);
 });
