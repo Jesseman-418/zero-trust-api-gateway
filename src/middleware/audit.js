@@ -6,11 +6,11 @@ const logger = require('../utils/logger');
 const config = require('../config');
 
 /**
- * Tamper-Proof Audit Logging
+ * Tamper-Evident Audit Logging
  *
- * Every request through the gateway produces an immutable audit log entry.
+ * Every request through the gateway produces a hash-chained audit log entry.
  * Each entry includes a chain hash — the SHA-256 hash of the previous entry's
- * hash combined with the current entry's data. This creates a blockchain-like
+ * hash combined with the current entry's data. This creates a
  * chain where modifying any entry invalidates all subsequent hashes.
  *
  * Audit fields:

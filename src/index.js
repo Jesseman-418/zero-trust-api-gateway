@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const config = require('./config');
 const logger = require('./utils/logger');
+const hostedShowcase = process.env.VERCEL === '1';
 
 // Middleware
 const { securityHeaders, bodyLimit, ipFilter } = require('./middleware/security');
@@ -29,7 +30,7 @@ const routesConfig = JSON.parse(
 
 // Register upstreams
 for (const [name, upstream] of Object.entries(routesConfig.upstreams)) {
-  upstreamManager.register(name, upstream);
+  if (!hostedShowcase) upstreamManager.register(name, upstream);
 }
 
 // Load plugins
@@ -48,6 +49,28 @@ app.use(cors());
 
 // Security headers
 app.use(securityHeaders());
+
+if (hostedShowcase) {
+  app.get('/', (req, res) => {
+    res.type('html').send(`<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero-Trust API Gateway</title>
+<style>
+body{margin:0;background:#101724;color:#e8f0ff;font:17px/1.65 system-ui,sans-serif}
+main{max-width:45rem;margin:auto;padding:clamp(2rem,10vw,6rem) 1.5rem}
+h1{font-size:clamp(2.5rem,7vw,4.5rem);line-height:1.05;letter-spacing:-.05em}
+a{color:#91ceff}p{color:#c2cce0}
+</style>
+<main>
+<h1>Zero-Trust API Gateway</h1>
+<p>Node.js reverse proxy with JWT/JWKS authentication, RBAC and ABAC, per-identity rate limiting, and hash-chained audit logs.</p>
+<p>This public page is a project overview. Run the repository's sample upstream and test suite to exercise the gateway locally.</p>
+<p><a href="https://github.com/Jesseman-418/zero-trust-api-gateway">Source and setup</a> · <a href="https://github.com/Jesseman-418/zero-trust-api-gateway/actions">Integration tests</a></p>
+</main>`);
+  });
+  app.use((req, res) => res.status(404).json({ error: 'Route unavailable in the public showcase' }));
+}
 
 // ─── Gateway Management Endpoints ────────────────────────────────────────
 
@@ -145,7 +168,7 @@ app.use(createProxyHandler(routesConfig));
 
 // ─── Start Server ────────────────────────────────────────────────────────
 
-const server = app.listen(config.gateway.port, () => {
+const server = hostedShowcase ? undefined : app.listen(config.gateway.port, () => {
   logger.info('Zero-Trust API Gateway started', {
     port: config.gateway.port,
     demoMode: config.demo.enabled,
@@ -173,7 +196,11 @@ function shutdown(signal) {
   setTimeout(() => process.exit(1), 10000).unref();
 }
 
-process.on('SIGTERM', () => shutdown('SIGTERM'));
-process.on('SIGINT', () => shutdown('SIGINT'));
+if (!hostedShowcase) {
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
+}
 
-module.exports = { app, server };
+module.exports = app;
+module.exports.app = app;
+module.exports.server = server;
